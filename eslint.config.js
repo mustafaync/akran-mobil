@@ -11,7 +11,7 @@ module.exports = defineConfig([
     // Test dosyalarında describe, test, expect gibi Jest fonksiyonları tanımlı kabul edilir
     files: ['__tests__/**/*.js'],
     languageOptions: {
-      globals: { describe: 'readonly', test: 'readonly', expect: 'readonly' },
+      globals: { describe: 'readonly', test: 'readonly', expect: 'readonly', jest: 'readonly', beforeEach: 'readonly' },
     },
   },
 ]);

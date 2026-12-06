@@ -58,11 +58,25 @@ npx expo start
 3. Terminalde çıkan **QR kodu** telefonla okutun:
    - **Android:** Expo Go uygulamasının içinden "Scan QR code"
    - **iOS:** Telefonun kamera uygulamasıyla
-4. Telefon ile bilgisayar **aynı Wi-Fi ağında** olmalıdır. Bağlanmazsa `npx expo start --tunnel` komutunu deneyin.
+4. Telefon ile bilgisayar **aynı Wi-Fi ağında** olmalıdır. Farklı ağdaysanız (ör. telefon mobil veride) tunnel modunu kullanın:
+   ```bash
+   npx expo start --tunnel
+   ```
+   Tunnel için gereken `@expo/ngrok` paketi projede geliştirme bağımlılığı olarak tanımlıdır; ücretsizdir.
+5. Expo Go "giriş yapın" uyarısı verirse bilgisayarda `npx expo login` ile ücretsiz Expo hesabınıza giriş yapın ve telefondaki Expo Go'da da aynı hesapla oturum açın. (Bu adımı kullanıcının kendisi yapmalıdır.)
+
+### Windows için hazır başlatma dosyaları
+Masaüstündeki `akran-mobil` klasörünün yanına konan dosyalar:
+
+| Dosya | Ne yapar? |
+|---|---|
+| `AKRAN-baslat.bat` | Bağımlılıkları kontrol eder, `npx expo start -c` ile uygulamayı başlatır (aynı Wi-Fi). |
+| `AKRAN-baslat-tunnel.bat` | Aynısını `--tunnel` ile yapar (farklı ağlar). |
+| `AKRAN-expo-giris.bat` | `npx expo login` çalıştırır. |
 
 ### Diğer komutlar
 ```bash
-npm test            # akıllı randevu fonksiyonlarının otomatik testleri (12 test)
+npm test            # otomatik testler (31 test: randevu algoritması + servisler)
 npm run lint        # kod kontrolü (ESLint)
 npx expo start --web  # bilgisayarda tarayıcıda önizleme
 ```
@@ -90,6 +104,7 @@ Profil ekranındaki **"Demo verilerini sıfırla"** butonu bütün değişiklikl
 | **StyleSheet** | React Native'in kendi stil sistemi; ek kütüphane gerektirmez. |
 | **AsyncStorage** | Backend olmadığı için verileri telefonda kalıcı saklamanın en basit yolu. |
 | **@expo/vector-icons** | Expo ile birlikte gelen hazır ikon seti (Ionicons). |
+| **expo-crypto** | Şifreleri SHA-256 ile özetleyip (hash) saklamak için; Expo'nun kendi paketi. |
 | **Jest** | Randevu algoritmasının doğru çalıştığını otomatik testlerle göstermek için. |
 
 Renkler AKRAN web sitesinin paletinden alınmıştır (`tailwind.config.ts` → akran yeşili `#16a34a`, `#22c55e`).
@@ -109,6 +124,7 @@ akran-mobil/
     ├── utils/
     │   ├── appointmentUtils.js # ★ Akıllı randevu algoritması
     │   ├── dateUtils.js        # Tarih/saat yardımcıları
+    │   ├── passwordUtils.js    # Şifre özetleme (SHA-256 + kullanıcıya özel salt)
     │   └── alerts.js           # Uyarı ve onay pencereleri
     ├── services/               # Veri işlemleri (backend eklenince sadece burası değişir)
     │   ├── storage.js          # AsyncStorage okuma/yazma, örnek verilerin yüklenmesi
@@ -134,7 +150,7 @@ Kod katmanları: **Ekranlar** (screens) → **Servisler** (services) → **Depol
 Veriler AsyncStorage'da 4 ayrı liste (JSON) olarak tutulur. Bir ilişkisel veritabanındaki tablolara karşılık gelirler:
 
 ```
-users          : id, name, email, phone, password, role ("customer" | "business"), businessId
+users          : id, name, email, phone, salt, passwordHash, role ("customer" | "business"), businessId
 businesses     : id, name, category, address, phone, description, rating,
                  workingHours { start: "09:00", end: "20:00", days: [1..6] },
                  employees [ { id, name } ]
@@ -190,7 +206,11 @@ Ekranda boş görünen saat, kaydetme anında **tekrar kontrol edilir** (işletm
 > **Sınırlılık:** Veriler tek bir telefonda tutulduğu için bu kontrol aynı cihazdaki işlemleri korur. Farklı telefonlardan **aynı anda** gelen isteklerin çakışmasını kesin olarak önlemek için ortak bir backend ve veritabanı gerekir. Önerilen çözüm: PostgreSQL'de aynı çalışan için zaman aralıkları kesişen randevuları reddeden bir veritabanı kısıtı (`EXCLUDE` constraint). Bu, projenin bir sonraki aşamasıdır.
 
 ### Testler
-`__tests__/appointmentUtils.test.js` dosyasında 12 otomatik test vardır: çakışma, iptal edilen saatin tekrar kullanılması, farklı çalışanın aynı saatte randevu alabilmesi, hizmet süresinin taşmaması, kapalı gün, geçmiş saat, alternatif saat önerisi ve sonraki uygun gün.
+Toplam **31 otomatik test** vardır (`npm test`):
+- `__tests__/appointmentUtils.test.js` (12 test): çakışma, iptal edilen saatin tekrar kullanılması, farklı çalışanın aynı saatte randevu alabilmesi, hizmet süresinin taşmaması, kapalı gün, geçmiş saat, alternatif saat önerisi ve sonraki uygun gün.
+- `__tests__/services.test.js` (19 test): giriş/kayıt, yanlış şifre, aynı e-postayla ikinci kayıt, şifrenin düz metin saklanmaması, eski düz şifrelerin hash'e dönüştürülmesi, randevu oluşturma/onay/iptal, süreye bağlı çakışma, geçmiş tarih, kapalı gün, müşteri ve işletme verilerinin birbirinden ayrılması, verilerin yeniden açılışta korunması.
+
+Bunlara ek olarak uygulamanın web önizlemesi Playwright ile iPhone SE, iPhone 15 Pro Max ve Pixel 7 ekran boyutlarında uçtan uca denenmiştir (giriş, kayıt doğrulama, randevu alma, dolu saat önerisi, sayfa yenilendikten sonra verilerin korunması, iptal, işletme onayı, takvim, hizmet ve çalışma saati düzenleme). Bu deneme tarayıcıda yapılmıştır; gerçek telefonda Expo Go ile ayrıca denenmelidir.
 
 ---
 
@@ -199,7 +219,8 @@ Ekranda boş görünen saat, kaydetme anında **tekrar kontrol edilir** (işletm
 | Fonksiyon | Dosya | Ne yapar? |
 |---|---|---|
 | `initializeData` | services/storage.js | İlk açılışta örnek verileri AsyncStorage'a yazar. |
-| `login` / `register` | services/authService.js | E-posta ve şifreyi kontrol eder / yeni müşteri hesabı açar, e-posta tekrarını engeller. |
+| `login` / `register` | services/authService.js | E-posta ve şifre özetini kontrol eder / yeni müşteri hesabı açar, e-posta tekrarını engeller. |
+| `hashPassword` / `verifyPassword` | utils/passwordUtils.js | Şifreyi salt ile SHA-256 özetine çevirir / girilen şifreyi kayıtlı özetle karşılaştırır. |
 | `getTimeSlots` | utils/appointmentUtils.js | Seçilen gün ve çalışan için saatleri "boş / dolu / geçmiş" olarak hesaplar. |
 | `hasConflict` | utils/appointmentUtils.js | Yeni randevunun aynı çalışanın başka randevusuyla çakışıp çakışmadığını bulur. |
 | `createAppointment` | services/appointmentService.js | Son kontrolleri yapıp randevuyu "onay bekliyor" olarak kaydeder. |
@@ -212,7 +233,8 @@ Ekranda boş görünen saat, kaydetme anında **tekrar kontrol edilir** (işletm
 ## 8. Sınırlılıklar ve Geliştirme Önerileri
 
 - Gerçek backend yok; veriler tek cihazda saklanıyor. Bir sonraki adım: Node.js/Express veya Next.js API + PostgreSQL.
-- Şifreler test amaçlı düz metin saklanıyor. Gerçek sistemde sunucuda hash'lenmeli (bcrypt) ve oturum için token (JWT) kullanılmalı.
+- Şifreler telefonda düz metin olarak değil, kullanıcıya özel salt ile SHA-256 özeti olarak saklanır. Bu, cihaz içi bir önlemdir; gerçek bir sunucuda bcrypt/Argon2 gibi yavaş özetleme algoritmaları ve oturum için token (JWT) kullanılmalıdır. Demo hesapların şifresi (123456) bilinçli olarak herkese açıktır.
+- Gerçek telefondaki klavye davranışı ve dokunma hissi bu çalışmada yalnızca tarayıcı önizlemesiyle denenmiştir.
 - İşletme hesabı uygulamadan oluşturulamıyor; demo işletme hesabı kullanılıyor.
 - Çalışan ekleme/çıkarma ekranı yok (çalışanlar örnek veride tanımlı).
 - Bildirim (randevu hatırlatma) yok.
