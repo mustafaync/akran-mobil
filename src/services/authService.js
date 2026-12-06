@@ -1,21 +1,26 @@
 // Giriş, kayıt ve profil işlemleri.
-// NOT: Şifreler test amacıyla düz metin olarak saklanmaktadır. Gerçek sistemde
-// şifreler sunucuda hash'lenerek (ör. bcrypt) saklanmalıdır.
+// Şifreler düz metin olarak değil, tuzlanmış SHA-256 özeti olarak saklanır (bkz. passwordUtils.js).
 
 import { KEYS, readData, saveData, removeData, createId } from './storage';
+import { createSalt, hashPassword, verifyPassword } from '../utils/passwordUtils';
+
+// Ekranlara şifre bilgisi gönderilmez
+function withoutSecrets(user) {
+  const { salt, passwordHash, password, ...publicUser } = user;
+  return publicUser;
+}
 
 export async function login(email, password) {
   const users = (await readData(KEYS.users)) || [];
-  const user = users.find(
-    (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.password === password
-  );
+  const user = users.find((item) => item.email.toLowerCase() === email.trim().toLowerCase());
 
-  if (!user) {
+  // Kullanıcı yoksa veya şifre eşleşmiyorsa aynı mesaj verilir (hangisinin yanlış olduğu söylenmez)
+  if (!user || !(await verifyPassword(password, user))) {
     throw new Error('E-posta veya şifre hatalı.');
   }
 
   await saveData(KEYS.currentUserId, user.id);
-  return user;
+  return withoutSecrets(user);
 }
 
 export async function register({ name, email, phone, password }) {
@@ -27,18 +32,20 @@ export async function register({ name, email, phone, password }) {
   }
 
   // Uygulamadan kayıt olan herkes müşteri hesabı açar
+  const salt = createSalt();
   const newUser = {
     id: createId('u'),
     name: name.trim(),
     email: email.trim().toLowerCase(),
     phone: phone.trim(),
-    password,
     role: 'customer',
+    salt,
+    passwordHash: await hashPassword(password, salt),
   };
 
   await saveData(KEYS.users, [...users, newUser]);
   await saveData(KEYS.currentUserId, newUser.id);
-  return newUser;
+  return withoutSecrets(newUser);
 }
 
 // Uygulama açıldığında daha önce giriş yapmış kullanıcıyı bulur
@@ -47,7 +54,8 @@ export async function getCurrentUser() {
   if (!userId) return null;
 
   const users = (await readData(KEYS.users)) || [];
-  return users.find((item) => item.id === userId) || null;
+  const user = users.find((item) => item.id === userId);
+  return user ? withoutSecrets(user) : null;
 }
 
 export async function logout() {
@@ -60,5 +68,5 @@ export async function updateProfile(userId, { name, phone }) {
     item.id === userId ? { ...item, name: name.trim(), phone: phone.trim() } : item
   );
   await saveData(KEYS.users, updatedUsers);
-  return updatedUsers.find((item) => item.id === userId);
+  return withoutSecrets(updatedUsers.find((item) => item.id === userId));
 }

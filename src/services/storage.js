@@ -8,6 +8,7 @@ import {
   sampleUsers,
   createSampleAppointments,
 } from '../data/sampleData';
+import { secureUser } from '../utils/passwordUtils';
 
 export const KEYS = {
   users: 'akran_users',
@@ -31,12 +32,34 @@ export async function removeData(key) {
   await AsyncStorage.removeItem(key);
 }
 
-// Uygulama ilk kez açıldığında örnek verileri hafızaya yazar
+// Kayıtlı kullanıcılar arasında düz şifre kalmışsa (eski sürüm) özetlenmiş hale çevirir
+async function secureStoredUsers() {
+  const users = (await readData(KEYS.users)) || [];
+  if (!users.some((user) => user.password)) return;
+
+  const securedUsers = [];
+  for (const user of users) {
+    securedUsers.push(await secureUser(user));
+  }
+  await saveData(KEYS.users, securedUsers);
+}
+
+// Uygulama ilk kez açıldığında örnek verileri hafızaya yazar.
+// Sonraki açılışlarda mevcut veriler korunur (üzerine yazılmaz).
 export async function initializeData() {
   const isInitialized = await readData(KEYS.initialized);
-  if (isInitialized) return;
+  if (isInitialized) {
+    await secureStoredUsers();
+    return;
+  }
 
-  await saveData(KEYS.users, sampleUsers);
+  // Demo kullanıcıların şifreleri kaydedilmeden önce özetlenir
+  const securedUsers = [];
+  for (const user of sampleUsers) {
+    securedUsers.push(await secureUser(user));
+  }
+
+  await saveData(KEYS.users, securedUsers);
   await saveData(KEYS.businesses, sampleBusinesses);
   await saveData(KEYS.services, sampleServices);
   await saveData(KEYS.appointments, createSampleAppointments());
