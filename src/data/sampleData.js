@@ -75,7 +75,8 @@ export const sampleServices = [
   { id: 's11', businessId: 'b4', name: 'Çocuk Tıraşı', duration: 30, price: 200 },
 ];
 
-// Demo hesaplar (şifreler sadece test içindir)
+// Demo hesaplar. Demo şifresi (123456) README'de de yazılıdır.
+// Bu şifreler hafızaya kaydedilmeden önce özetlenir (hash), düz metin olarak saklanmaz.
 export const sampleUsers = [
   {
     id: 'u1',
