@@ -2,7 +2,7 @@
 // route.params.service varsa düzenleme, yoksa yeni hizmet ekleme yapılır.
 
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import AppInput from '../../components/AppInput';
 import AppButton from '../../components/AppButton';
 import { useAuth } from '../../context/AuthContext';
@@ -43,26 +43,28 @@ export default function ServiceFormScreen({ route, navigation }) {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <AppInput label="Hizmet adı" value={name} onChangeText={setName} placeholder="Örn: Saç Kesimi" error={errors.name} />
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AppInput label="Hizmet adı" value={name} onChangeText={setName} placeholder="Örn: Saç Kesimi" error={errors.name} />
 
-      <Text style={styles.label}>Süre</Text>
-      <View style={styles.durations}>
-        {DURATION_OPTIONS.map((option) => (
-          <Pressable
-            key={option}
-            onPress={() => setDuration(option)}
-            style={[styles.chip, duration === option && styles.chipSelected]}
-          >
-            <Text style={[styles.chipText, duration === option && styles.chipTextSelected]}>{option} dk</Text>
-          </Pressable>
-        ))}
-      </View>
+        <Text style={styles.label}>Süre</Text>
+        <View style={styles.durations}>
+          {DURATION_OPTIONS.map((option) => (
+            <Pressable
+              key={option}
+              onPress={() => setDuration(option)}
+              style={[styles.chip, duration === option && styles.chipSelected]}
+            >
+              <Text style={[styles.chipText, duration === option && styles.chipTextSelected]}>{option} dk</Text>
+            </Pressable>
+          ))}
+        </View>
 
-      <AppInput label="Fiyat (₺)" value={price} onChangeText={setPrice} placeholder="Örn: 300" keyboardType="numeric" error={errors.price} />
+        <AppInput label="Fiyat (₺)" value={price} onChangeText={setPrice} placeholder="Örn: 300" keyboardType="numeric" error={errors.price} />
 
-      <AppButton title={existingService ? 'Değişiklikleri Kaydet' : 'Hizmeti Ekle'} onPress={handleSave} />
-    </ScrollView>
+        <AppButton title={existingService ? 'Değişiklikleri Kaydet' : 'Hizmeti Ekle'} onPress={handleSave} />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
