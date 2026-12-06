@@ -9,6 +9,8 @@ Berber, kuaför, güzellik salonu gibi randevuyla çalışan işletmelerden kola
 | **Danışman** | Fuat Candan |
 | **Hazırlayanlar** | Mustafa Yancı, Mustafa Ata |
 
+> **Web'de deneyin:** https://mustafaync.github.io/akran-mobil/ (uygulamanın tarayıcı sürümü; telefon genişliğinde açılır, veriler o tarayıcıda saklanır)
+
 > **Önemli not – Veriler:** AKRAN web projesinde (Next.js tanıtım sitesi) henüz bir backend / API bulunmamaktadır. Bu nedenle mobil uygulama **test amaçlı örnek verilerle** çalışır. Veriler telefonun hafızasında (AsyncStorage) saklanır. Gerçek bir sunucu eklendiğinde yalnızca `src/services` klasöründeki dosyaların API çağrısı yapacak şekilde değiştirilmesi yeterlidir; ekranlar aynı kalır.
 
 ---
@@ -79,6 +81,7 @@ Masaüstündeki `akran-mobil` klasörünün yanına konan dosyalar:
 npm test            # otomatik testler (31 test: randevu algoritması + servisler)
 npm run lint        # kod kontrolü (ESLint)
 npx expo start --web  # bilgisayarda tarayıcıda önizleme
+npx expo export --platform web  # web sürümünün statik çıktısı (dist/)
 ```
 
 ### Demo hesaplar
@@ -116,6 +119,7 @@ Renkler AKRAN web sitesinin paletinden alınmıştır (`tailwind.config.ts` → 
 ```
 akran-mobil/
 ├── App.js                      # Başlangıç noktası
+├── .github/workflows/deploy-web.yml # Web sürümünü GitHub Pages'e yayınlar
 ├── assets/                     # Logo ve uygulama ikonları
 ├── __tests__/                  # Otomatik testler
 └── src/
