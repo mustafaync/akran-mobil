@@ -1,7 +1,7 @@
 // Profil ekranı (müşteri ve işletme ortak kullanır): bilgileri düzenleme ve çıkış
 
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AppInput from '../components/AppInput';
 import AppButton from '../components/AppButton';
@@ -56,38 +56,41 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <View style={styles.userCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{user.name.charAt(0)}</Text>
-        </View>
-        <View style={styles.userInfo}>
-          <Text style={styles.userName}>{user.name}</Text>
-          <Text style={styles.userEmail}>{user.email}</Text>
-          <View style={styles.roleRow}>
-            <Ionicons name={user.role === 'business' ? 'storefront-outline' : 'person-outline'} size={14} color={colors.primary} />
-            <Text style={styles.role}>
-              {user.role === 'business' ? `İşletme sahibi · ${businessName}` : 'Müşteri'}
-            </Text>
+    // Klavye açıldığında alanların klavyenin altında kalmaması için
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.userCard}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{user.name.charAt(0)}</Text>
+          </View>
+          <View style={styles.userInfo}>
+            <Text style={styles.userName}>{user.name}</Text>
+            <Text style={styles.userEmail}>{user.email}</Text>
+            <View style={styles.roleRow}>
+              <Ionicons name={user.role === 'business' ? 'storefront-outline' : 'person-outline'} size={14} color={colors.primary} />
+              <Text style={styles.role}>
+                {user.role === 'business' ? `İşletme sahibi · ${businessName}` : 'Müşteri'}
+              </Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      <Text style={styles.sectionTitle}>Profil Bilgileri</Text>
-      <AppInput label="Ad Soyad" value={name} onChangeText={setName} />
-      <AppInput label="Telefon" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-      <AppInput label="E-posta" value={user.email} editable={false} style={styles.disabledInput} />
-      <AppButton title="Kaydet" onPress={handleSave} loading={isSaving} />
+        <Text style={styles.sectionTitle}>Profil Bilgileri</Text>
+        <AppInput label="Ad Soyad" value={name} onChangeText={setName} />
+        <AppInput label="Telefon" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+        <AppInput label="E-posta" value={user.email} editable={false} style={styles.disabledInput} />
+        <AppButton title="Kaydet" onPress={handleSave} loading={isSaving} />
 
-      <View style={styles.bottomButtons}>
-        <AppButton title="Çıkış Yap" variant="outline" onPress={handleLogout} />
-        <AppButton title="Demo verilerini sıfırla" variant="danger" small onPress={handleReset} />
-      </View>
+        <View style={styles.bottomButtons}>
+          <AppButton title="Çıkış Yap" variant="outline" onPress={handleLogout} />
+          <AppButton title="Demo verilerini sıfırla" variant="danger" small onPress={handleReset} />
+        </View>
 
-      <Text style={styles.note}>
-        Bu sürümde veriler test amaçlı olarak telefonun hafızasında (AsyncStorage) saklanmaktadır.
-      </Text>
-    </ScrollView>
+        <Text style={styles.note}>
+          Bu sürümde veriler test amaçlı olarak telefonun hafızasında (AsyncStorage) saklanmaktadır.
+        </Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
