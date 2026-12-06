@@ -26,9 +26,6 @@
       "favicon": "./assets/favicon.png",
       "name": "AKRAN – Akıllı Kolay Randevu",
       "lang": "tr"
-    },
-    "experiments": {
-      "baseUrl": "/akran-mobil"
     }
   }
 }
