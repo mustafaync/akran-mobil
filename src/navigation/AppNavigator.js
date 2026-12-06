@@ -34,6 +34,8 @@ const headerOptions = {
   headerTintColor: colors.text,
   headerTitleStyle: { fontWeight: '700' },
   headerShadowVisible: false,
+  headerBackButtonDisplayMode: 'minimal', // iOS'ta okun yanında önceki ekranın adı yazmasın
+  headerBackAccessibilityLabel: 'Geri', // ekran okuyucular için
 };
 
 // Alt menüdeki her sekmenin ikonu
