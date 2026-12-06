@@ -27,6 +27,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Site alt klasörde (/akran-mobil) yayınlandığı için adres yalnızca bu derlemede eklenir;
+      # telefondaki Expo Go ayarları değişmez.
+      - name: Web adresini ayarla
+        run: node -e "const f='app.json';const a=require('./'+f);a.expo.experiments={baseUrl:'/akran-mobil'};require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
       - run: npx expo export --platform web --output-dir dist
       # Sayfa yenilendiğinde 404 yerine uygulama açılsın
       - run: cp dist/index.html dist/404.html
